@@ -1,12 +1,13 @@
 class Solution {
     string a, b; int n, m;
     static const int OFF = 1000, W = 2001;
-    vector<signed char> memo;
+    vector<uint64_t> seen; // visited bit; a true result short-circuits all the way up, so visited==false
     bool dfs(int i, int j, int d) {
         // d = (chars consumed by s1) - (chars consumed by s2)
         if (i == n && j == m) return d == 0;
-        signed char &mm = memo[(i * (m + 1) + j) * W + d + OFF];
-        if (mm != -1) return mm;
+        int key = (i * (m + 1) + j) * W + d + OFF;
+        if (seen[key >> 6] >> (key & 63) & 1) return false;
+        seen[key >> 6] |= 1ULL << (key & 63);
         bool res = false;
         if (d <= 0 && i < n && isdigit(a[i])) {
             int v = 0;
@@ -27,12 +28,12 @@ class Solution {
         } else {
             res = i < n && dfs(i + 1, j, d + 1);   // a[i] is a letter here
         }
-        return mm = res;
+        return res;
     }
 public:
     bool possiblyEquals(string s1, string s2) {
         a = s1; b = s2; n = a.size(); m = b.size();
-        memo.assign((n + 1) * (m + 1) * W, -1);
+        seen.assign(((n + 1) * (m + 1) * W >> 6) + 1, 0);
         return dfs(0, 0, 0);
     }
 };
